@@ -1,0 +1,1043 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<script>
+(function(){
+  var pwd = sessionStorage.getItem('movelog_auth');
+  if(pwd !== 'movelog.2026.revision'){
+    document.addEventListener('DOMContentLoaded', function(){
+      var overlay = document.createElement('div');
+      overlay.id = 'auth-overlay';
+      overlay.style.cssText = 'position:fixed;inset:0;background:#1a3a5c;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:99999;font-family:sans-serif;';
+      overlay.innerHTML = '<div style="background:#ffffff;border:1px solid #dde3ec;border-radius:12px;padding:40px;text-align:center;max-width:360px;width:90%;box-shadow:0 8px 32px rgba(0,0,0,0.2);">'
+        + '<div style="font-size:2rem;margin-bottom:12px;">🚢</div>'
+        + '<h2 style="color:#1a3a5c;margin:0 0 8px;font-family:Segoe UI,sans-serif;">Movelog</h2>'
+        + '<p style="color:#5a6478;margin:0 0 24px;font-size:14px;">Ingresa la contraseña para acceder al dashboard</p>'
+        + '<input id="pwd-input" type="password" placeholder="Contraseña" style="width:100%;box-sizing:border-box;padding:12px;border-radius:8px;border:1px solid #dde3ec;background:#f4f6f9;color:#1c2333;font-size:15px;outline:none;margin-bottom:12px;">'
+        + '<div id="pwd-error" style="color:#c0392b;font-size:13px;min-height:18px;margin-bottom:8px;"></div>'
+        + '<button id="pwd-btn" style="width:100%;padding:12px;background:#2e6da4;color:#fff;border:none;border-radius:8px;font-size:15px;cursor:pointer;font-weight:600;">Entrar</button>'
+        + '</div>';
+      document.body.prepend(overlay);
+      document.getElementById('pwd-btn').onclick = check;
+      document.getElementById('pwd-input').addEventListener('keydown', function(e){ if(e.key==='Enter') check(); });
+      function check(){
+        var val = document.getElementById('pwd-input').value;
+        if(val === 'movelog.2026.revision'){
+          sessionStorage.setItem('movelog_auth','movelog.2026.revision');
+          overlay.remove();
+        } else {
+          document.getElementById('pwd-error').textContent = 'Contraseña incorrecta';
+          document.getElementById('pwd-input').value = '';
+          document.getElementById('pwd-input').focus();
+        }
+      }
+    });
+  }
+})();
+</script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Movelog — Dashboard Comercio Exterior Chile</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --brand: #1a3a5c;
+      --brand2: #2e6da4;
+      --accent: #e8a020;
+      --accent2: #27ae60;
+      --danger: #c0392b;
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --border: #dde3ec;
+      --text: #1c2333;
+      --text2: #5a6478;
+      --badge-blue: #e8f0fc;
+      --badge-green: #e6f9ef;
+      --badge-orange: #fff3e0;
+      --badge-red: #fdecea;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Segoe UI', Arial, sans-serif; background: var(--bg); color: var(--text); font-size: 14px; }
+
+    .header {
+      background: linear-gradient(135deg, var(--brand) 0%, var(--brand2) 100%);
+      color: #fff; padding: 18px 28px;
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+    }
+    .header-left { display: flex; align-items: center; gap: 14px; }
+    .logo-box {
+      background: var(--accent); border-radius: 10px;
+      width: 46px; height: 46px; display: flex; align-items: center; justify-content: center;
+      font-weight: 900; font-size: 18px; color: #fff; letter-spacing: -1px;
+    }
+    .header h1 { font-size: 22px; font-weight: 700; }
+    .header p { font-size: 12px; opacity: .8; margin-top: 2px; }
+    .header-right { text-align: right; }
+    .header-right .last-update { font-size: 12px; opacity: .75; }
+    .header-right .week-badge {
+      display: inline-block; background: var(--accent); color: #fff;
+      border-radius: 20px; padding: 3px 12px; font-size: 11px; font-weight: 700; margin-top: 4px;
+    }
+
+    .tabs { display: flex; gap: 4px; padding: 14px 28px 0; background: var(--brand); flex-wrap: wrap; }
+    .tab-btn {
+      padding: 8px 16px; border: none; border-radius: 8px 8px 0 0;
+      background: rgba(255,255,255,.15); color: #fff; cursor: pointer;
+      font-size: 12px; font-weight: 600; transition: background .2s;
+    }
+    .tab-btn.active { background: var(--bg); color: var(--brand); }
+    .tab-btn:hover:not(.active) { background: rgba(255,255,255,.25); }
+
+    .main { padding: 24px 28px; max-width: 1400px; }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; margin-bottom: 24px; }
+    .kpi-card {
+      background: var(--card); border-radius: 12px; padding: 18px 20px;
+      border: 1px solid var(--border); position: relative; overflow: hidden;
+    }
+    .kpi-card::before { content:''; position:absolute; top:0; left:0; width:4px; height:100%; }
+    .kpi-card.blue::before { background: var(--brand2); }
+    .kpi-card.green::before { background: var(--accent2); }
+    .kpi-card.orange::before { background: var(--accent); }
+    .kpi-card.red::before { background: var(--danger); }
+    .kpi-card.purple::before { background: #8e44ad; }
+    .kpi-label { font-size: 11px; color: var(--text2); text-transform: uppercase; letter-spacing: .5px; font-weight: 600; }
+    .kpi-value { font-size: 26px; font-weight: 800; color: var(--brand); margin: 6px 0 4px; }
+    .kpi-sub { font-size: 12px; color: var(--text2); }
+    .kpi-trend { font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 20px; display: inline-block; margin-top: 4px; }
+    .trend-up { background: var(--badge-green); color: var(--accent2); }
+    .trend-down { background: var(--badge-red); color: var(--danger); }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-bottom: 18px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 18px; margin-bottom: 18px; }
+    @media(max-width:900px) { .grid-2,.grid-3 { grid-template-columns: 1fr; } }
+
+    .card { background: var(--card); border-radius: 12px; border: 1px solid var(--border); padding: 20px; }
+    .card-title { font-size: 14px; font-weight: 700; color: var(--brand); margin-bottom: 14px; display: flex; align-items: center; gap: 8px; }
+    .card-title span.icon { font-size: 18px; }
+
+    .section-title {
+      font-size: 16px; font-weight: 800; color: var(--brand); margin-bottom: 16px;
+      padding-bottom: 8px; border-bottom: 2px solid var(--accent);
+      display: flex; align-items: center; gap: 8px;
+    }
+
+    .chart-wrap { position: relative; height: 220px; }
+
+    .simple-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .simple-table th { background: var(--brand); color: #fff; padding: 9px 12px; text-align: left; font-weight: 600; }
+    .simple-table td { padding: 8px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    .simple-table tr:last-child td { border-bottom: none; }
+    .simple-table tr:hover td { background: #f0f4fa; }
+
+    .badge { display: inline-block; border-radius: 20px; padding: 2px 10px; font-size: 11px; font-weight: 700; }
+    .b-blue { background: var(--badge-blue); color: var(--brand2); }
+    .b-green { background: var(--badge-green); color: var(--accent2); }
+    .b-orange { background: var(--badge-orange); color: #b85c00; }
+    .b-red { background: var(--badge-red); color: var(--danger); }
+    .b-purple { background: #f3e8ff; color: #6c2fa0; }
+
+    .price-table-wrap { overflow-x: auto; }
+    .price-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .price-table thead tr { background: var(--brand); color: #fff; }
+    .price-table th { padding: 10px 14px; text-align: left; font-weight: 700; white-space: nowrap; }
+    .price-table td { padding: 9px 14px; border-bottom: 1px solid var(--border); }
+    .price-table tbody tr:nth-child(even) td { background: #f7f9fc; }
+    .price-table tbody tr:hover td { background: #eaf1fb; }
+    .price-cat { background: var(--brand) !important; }
+    .price-cat td { color: #fff; font-weight: 700; text-transform: uppercase; font-size: 11px; letter-spacing: .5px; padding: 7px 14px; }
+    .competitive { color: var(--accent2); font-weight: 700; }
+
+    .comp-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+    .comp-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; position: relative; }
+    .comp-name { font-size: 14px; font-weight: 800; color: var(--brand); margin-bottom: 4px; }
+    .comp-focus { font-size: 11px; color: var(--text2); margin-bottom: 10px; }
+    .comp-services { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 10px; }
+    .comp-price { font-size: 12px; color: var(--text2); border-top: 1px solid var(--border); padding-top: 8px; margin-top: 4px; }
+    .comp-price strong { color: var(--brand); }
+    .comp-rank { position: absolute; top: 12px; right: 12px; font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 10px; }
+    .rank-high { background: var(--badge-red); color: var(--danger); }
+    .rank-mid { background: var(--badge-orange); color: #b85c00; }
+    .rank-low { background: var(--badge-green); color: var(--accent2); }
+
+    .trend-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; }
+    .trend-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; border-top: 3px solid var(--brand2); }
+    .trend-icon { font-size: 26px; margin-bottom: 8px; }
+    .trend-title { font-size: 13px; font-weight: 700; color: var(--brand); margin-bottom: 6px; }
+    .trend-desc { font-size: 12px; color: var(--text2); line-height: 1.6; }
+    .trend-opp { font-size: 11px; background: var(--badge-green); color: var(--accent2); border-radius: 8px; padding: 4px 8px; margin-top: 8px; font-weight: 600; display: inline-block; }
+
+    .alert-box { border-radius: 10px; padding: 12px 16px; margin-bottom: 16px; font-size: 13px; display: flex; align-items: flex-start; gap: 10px; }
+    .alert-info { background: var(--badge-blue); border-left: 3px solid var(--brand2); color: var(--brand); }
+    .alert-success { background: var(--badge-green); border-left: 3px solid var(--accent2); color: #1a5c30; }
+    .alert-warn { background: var(--badge-orange); border-left: 3px solid var(--accent); color: #7a3c00; }
+    .alert-purple { background: #f3e8ff; border-left: 3px solid #8e44ad; color: #5b1fa6; }
+
+    .bar-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+    .bar-label { font-size: 12px; width: 130px; flex-shrink: 0; color: var(--text2); }
+    .bar-track { flex: 1; background: var(--border); border-radius: 20px; height: 10px; overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 20px; }
+    .bar-val { font-size: 12px; font-weight: 700; width: 55px; text-align: right; color: var(--brand); }
+
+    /* ── CAPACITACIONES ── */
+    .cap-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; margin-bottom: 20px; }
+    .cap-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      overflow: hidden; display: flex; flex-direction: column;
+    }
+    .cap-header { padding: 14px 18px 10px; }
+    .cap-mode-badge {
+      display: inline-flex; align-items: center; gap: 5px;
+      font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: .5px;
+      padding: 3px 10px; border-radius: 20px; margin-bottom: 8px;
+    }
+    .mode-presencial { background: #e8f0fc; color: #1a3a8c; }
+    .mode-online { background: #e6f9ef; color: #1a5c30; }
+    .mode-both { background: #fff3e0; color: #7a3c00; }
+    .cap-title { font-size: 14px; font-weight: 800; color: var(--brand); margin-bottom: 4px; }
+    .cap-subtitle { font-size: 11px; color: var(--text2); margin-bottom: 8px; line-height: 1.5; }
+    .cap-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 10px; }
+    .cap-body { padding: 0 18px 14px; flex: 1; }
+    .cap-detail { font-size: 12px; color: var(--text2); line-height: 1.6; margin-bottom: 8px; }
+    .cap-footer {
+      border-top: 1px solid var(--border); padding: 12px 18px;
+      display: flex; justify-content: space-between; align-items: center;
+      background: #f9fafc; gap: 8px; flex-wrap: wrap;
+    }
+    .cap-price-box { text-align: right; }
+    .cap-price-label { font-size: 10px; color: var(--text2); font-weight: 600; text-transform: uppercase; }
+    .cap-price-val { font-size: 16px; font-weight: 900; color: var(--accent2); }
+    .cap-price-unit { font-size: 10px; color: var(--text2); }
+    .cap-segment { font-size: 11px; }
+    .sell-tip { font-size: 11px; background: #fff8e6; border: 1px solid #f0c060; border-radius: 8px; padding: 6px 10px; color: #7a4a00; line-height: 1.5; margin-top: 6px; }
+    .sell-tip strong { color: #b85c00; }
+
+    .cap-filter-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; }
+    .cap-filter-btn {
+      padding: 6px 16px; border-radius: 20px; border: 1.5px solid var(--border);
+      background: var(--card); color: var(--text2); font-size: 12px; font-weight: 600;
+      cursor: pointer; transition: all .2s;
+    }
+    .cap-filter-btn.active { background: var(--brand); color: #fff; border-color: var(--brand); }
+    .cap-filter-btn:hover:not(.active) { border-color: var(--brand2); color: var(--brand2); }
+
+    .update-banner {
+      background: linear-gradient(90deg, var(--brand) 0%, var(--brand2) 100%);
+      color: #fff; padding: 8px 28px; font-size: 12px; display: flex; align-items: center; gap: 8px;
+    }
+    .update-banner .dot { width: 8px; height: 8px; background: var(--accent); border-radius: 50%; animation: pulse 2s infinite; }
+    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.4} }
+
+    .footer { text-align: center; font-size: 11px; color: var(--text2); padding: 20px 28px; border-top: 1px solid var(--border); margin-top: 16px; }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: var(--border); }
+    ::-webkit-scrollbar-thumb { background: var(--brand2); border-radius: 3px; }
+  </style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-left">
+    <div class="logo-box">ML</div>
+    <div>
+      <h1>Movelog — Intelligence Dashboard</h1>
+      <p>Mercado CX Chile · Competencia · Capacitaciones · Precios · Tendencias Globales</p>
+    </div>
+  </div>
+  <div class="header-right">
+    <div class="last-update" id="lastUpdate">Cargando...</div>
+    <div class="week-badge" id="weekBadge">Semana —</div>
+  </div>
+</div>
+
+<div class="update-banner">
+  <div class="dot"></div>
+  <span>Dashboard actualizado semanalmente — próxima actualización: <strong id="nextUpdate">—</strong> · Archivo: movelog-dashboard.html</span>
+</div>
+
+<div class="tabs">
+  <button class="tab-btn active" onclick="switchTab('mercado',this)">📊 Mercado CX</button>
+  <button class="tab-btn" onclick="switchTab('competencia',this)">🏢 Competencia</button>
+  <button class="tab-btn" onclick="switchTab('capacitaciones',this)">🎓 Capacitaciones</button>
+  <button class="tab-btn" onclick="switchTab('precios',this)">💲 Tabla de Precios</button>
+  <button class="tab-btn" onclick="switchTab('tendencias',this)">🌐 Tendencias</button>
+  <button class="tab-btn" onclick="switchTab('estrategia',this)">🎯 Estrategia</button>
+</div>
+
+<div class="main">
+
+<!-- ===== TAB: MERCADO ===== -->
+<div class="tab-panel active" id="tab-mercado">
+  <div class="kpi-grid">
+    <div class="kpi-card blue">
+      <div class="kpi-label">Exportaciones 2025</div>
+      <div class="kpi-value">US$ 107B</div>
+      <div class="kpi-sub">Año récord histórico Chile</div>
+      <span class="kpi-trend trend-up">▲ +11.6% vs 2024</span>
+    </div>
+    <div class="kpi-card green">
+      <div class="kpi-label">Importaciones 2025</div>
+      <div class="kpi-value">US$ 92.9B</div>
+      <div class="kpi-sub">Intercambio total: US$ 199.7B</div>
+      <span class="kpi-trend trend-up">▲ +10.4% vs 2024</span>
+    </div>
+    <div class="kpi-card orange">
+      <div class="kpi-label">Superávit Comercial</div>
+      <div class="kpi-value">US$ 14.4B</div>
+      <div class="kpi-sub">Balanza comercial positiva</div>
+      <span class="kpi-trend trend-up">▲ +17.2% vs 2024</span>
+    </div>
+    <div class="kpi-card blue">
+      <div class="kpi-label">Empresas Exportadoras</div>
+      <div class="kpi-value">~8.200</div>
+      <div class="kpi-sub">Activas en comercio exterior</div>
+      <span class="kpi-trend trend-up">▲ +4.3% vs 2024</span>
+    </div>
+    <div class="kpi-card green">
+      <div class="kpi-label">PyMEs en CX</div>
+      <div class="kpi-value">62%</div>
+      <div class="kpi-sub">Del total de empresas exportadoras</div>
+      <span class="kpi-trend trend-up">▲ Segmento en crecimiento</span>
+    </div>
+  </div>
+
+  <div class="alert-box alert-success">
+    <span>✅</span>
+    <span><strong>Oportunidad clave 2026:</strong> Chile registró su año récord en exportaciones 2025 (US$107B), lo que genera mayor demanda de servicios de asesoría, gestión aduanera y capacitación de equipos. El 62% de empresas exportadoras son PyMEs — mercado objetivo primario de Movelog.</span>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title"><span class="icon">📦</span> Principales Productos Exportados (2025)</div>
+      <div class="chart-wrap"><canvas id="chartExportProd"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="icon">🚢</span> Principales Productos Importados (2025)</div>
+      <div class="chart-wrap"><canvas id="chartImportProd"></canvas></div>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title"><span class="icon">🌍</span> Principales Destinos de Exportación</div>
+      <div class="bar-row"><span class="bar-label">China</span><div class="bar-track"><div class="bar-fill" style="width:39%;background:#2e6da4"></div></div><span class="bar-val">39%</span></div>
+      <div class="bar-row"><span class="bar-label">USA</span><div class="bar-track"><div class="bar-fill" style="width:14%;background:#27ae60"></div></div><span class="bar-val">14%</span></div>
+      <div class="bar-row"><span class="bar-label">Japón</span><div class="bar-track"><div class="bar-fill" style="width:9%;background:#e8a020"></div></div><span class="bar-val">9%</span></div>
+      <div class="bar-row"><span class="bar-label">Corea del Sur</span><div class="bar-track"><div class="bar-fill" style="width:6%;background:#c0392b"></div></div><span class="bar-val">6%</span></div>
+      <div class="bar-row"><span class="bar-label">Brasil</span><div class="bar-track"><div class="bar-fill" style="width:5%;background:#8e44ad"></div></div><span class="bar-val">5%</span></div>
+      <div class="bar-row"><span class="bar-label">India</span><div class="bar-track"><div class="bar-fill" style="width:4%;background:#16a085"></div></div><span class="bar-val">4%</span></div>
+      <div class="bar-row"><span class="bar-label">Otros</span><div class="bar-track"><div class="bar-fill" style="width:23%;background:#95a5a6"></div></div><span class="bar-val">23%</span></div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="icon">📈</span> Evolución Comercio Exterior Chile (US$ Millones)</div>
+      <div class="chart-wrap"><canvas id="chartEvolucion"></canvas></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="icon">🏭</span> Sectores Importadores — Oportunidades de Servicio</div>
+    <table class="simple-table">
+      <thead><tr><th>Sector</th><th>Part. Import</th><th>Crecimiento 2025</th><th>Necesidad de Servicio</th><th>Prioridad</th></tr></thead>
+      <tbody>
+        <tr><td>Combustibles y Energía</td><td>18%</td><td style="color:var(--accent2)">+8.2%</td><td>Gestión documental, aduanera</td><td><span class="badge b-red">Alta</span></td></tr>
+        <tr><td>Maquinaria y Equipos</td><td>15%</td><td style="color:var(--accent2)">+12.1%</td><td>Capacitación, inbound logístico</td><td><span class="badge b-red">Alta</span></td></tr>
+        <tr><td>Vehículos y Autopartes</td><td>12%</td><td style="color:var(--accent2)">+9.3%</td><td>Gestión agentes aduana, toma inv.</td><td><span class="badge b-red">Alta</span></td></tr>
+        <tr><td>Química y Farmacia</td><td>10%</td><td style="color:var(--accent2)">+7.8%</td><td>Análisis documental, certificaciones</td><td><span class="badge b-orange">Media-Alta</span></td></tr>
+        <tr><td>Tecnología e Insumos</td><td>11%</td><td style="color:var(--accent2)">+15.6%</td><td>Capacitación equipos, SLA gestión</td><td><span class="badge b-red">Alta</span></td></tr>
+        <tr><td>Textil y Calzado</td><td>5%</td><td style="color:var(--accent2)">+3.1%</td><td>Logística inversa, inventarios</td><td><span class="badge b-blue">Media</span></td></tr>
+        <tr><td>Construcción</td><td>7%</td><td style="color:var(--danger)">-1.2%</td><td>Inbound, despacho aduanero</td><td><span class="badge b-blue">Media</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ===== TAB: COMPETENCIA ===== -->
+<div class="tab-panel" id="tab-competencia">
+  <div class="section-title">🏢 Mapa Competitivo — Servicios Similares a Movelog</div>
+  <div class="alert-box alert-info">
+    <span>ℹ️</span>
+    <span><strong>Análisis semana <span id="weekComp">—</span>:</strong> 10 competidores activos en Chile con servicios de asesoría, capacitación y operaciones de comercio exterior.</span>
+  </div>
+  <div class="comp-grid">
+    <div class="comp-card"><div class="comp-rank rank-high">Competidor Directo</div><div class="comp-name">Gestión Comex</div><div class="comp-focus">Asesoría integral + Capacitación</div><div class="comp-services"><span class="badge b-red">Asesoría CX</span><span class="badge b-blue">Capacitación</span><span class="badge b-orange">Freight</span></div><div class="comp-price">Precio est.: <strong>$150K–$400K/mes</strong><br>Foco PyMEs y medianas</div></div>
+    <div class="comp-card"><div class="comp-rank rank-high">Competidor Directo</div><div class="comp-name">Elefast</div><div class="comp-focus">Asesoría emprendedores y PyMEs (16 años)</div><div class="comp-services"><span class="badge b-red">Importación</span><span class="badge b-green">Exportación</span><span class="badge b-blue">Consultoría</span></div><div class="comp-price">Precio est.: <strong>$80K–$250K/consulta</strong></div></div>
+    <div class="comp-card"><div class="comp-rank rank-high">Competidor Directo</div><div class="comp-name">Chilecomex</div><div class="comp-focus">Plataforma digital + asesoría + capacitación</div><div class="comp-services"><span class="badge b-red">Capacitación</span><span class="badge b-orange">Logística</span><span class="badge b-blue">Aduana</span></div><div class="comp-price">Precio est.: <strong>$100K–$500K/mes</strong></div></div>
+    <div class="comp-card"><div class="comp-rank rank-mid">Competidor Parcial</div><div class="comp-name">Komex Chile</div><div class="comp-focus">Logística integral door-to-door</div><div class="comp-services"><span class="badge b-orange">Transporte</span><span class="badge b-blue">Aduana</span><span class="badge b-green">Sourcing</span></div><div class="comp-price">Precio est.: <strong>$200K–$800K/operación</strong></div></div>
+    <div class="comp-card"><div class="comp-rank rank-mid">Competidor Parcial</div><div class="comp-name">One Logistic</div><div class="comp-focus">Apoyo técnico-comercial PyMEs</div><div class="comp-services"><span class="badge b-green">PyMEs</span><span class="badge b-orange">Inbound</span><span class="badge b-blue">Outbound</span></div><div class="comp-price">Precio est.: <strong>$90K–$300K/mes</strong></div></div>
+    <div class="comp-card"><div class="comp-rank rank-mid">Competidor Parcial</div><div class="comp-name">Eurotrans Chile</div><div class="comp-focus">Asesoría + negocios internacionales</div><div class="comp-services"><span class="badge b-blue">Capacitación</span><span class="badge b-orange">Negocios Int.</span></div><div class="comp-price">Precio est.: <strong>$120K–$350K/mes</strong></div></div>
+    <div class="comp-card"><div class="comp-rank rank-low">Competidor Indirecto</div><div class="comp-name">CAMCAP</div><div class="comp-focus">Institución formación aduanera</div><div class="comp-services"><span class="badge b-red">Cursos</span><span class="badge b-blue">Diplomados</span></div><div class="comp-price">Precio est.: <strong>$80K–$250K/curso</strong><br>100% online</div></div>
+    <div class="comp-card"><div class="comp-rank rank-low">Competidor Indirecto</div><div class="comp-name">ProChile</div><div class="comp-focus">Organismo público apoyo exportador</div><div class="comp-services"><span class="badge b-green">Subsidios</span><span class="badge b-blue">Capacitación</span></div><div class="comp-price"><strong>70% descuento</strong> vs mercado</div></div>
+  </div>
+  <div style="margin-top:20px" class="card">
+    <div class="card-title"><span class="icon">📊</span> Posicionamiento Competitivo Movelog vs Mercado</div>
+    <div class="chart-wrap" style="height:280px;max-width:420px;margin:0 auto"><canvas id="chartRadar"></canvas></div>
+  </div>
+</div>
+
+<!-- ===== TAB: CAPACITACIONES ===== -->
+<div class="tab-panel" id="tab-capacitaciones">
+  <div class="section-title">🎓 Catálogo de Capacitaciones Movelog — Estrategia de Venta</div>
+
+  <div class="alert-box alert-purple">
+    <span>🎯</span>
+    <span><strong>Perspectiva comercial:</strong> Cada capacitación está diseñada como un producto vendible, con propuesta de valor clara por segmento, modalidad (presencial / online autoaprendizaje) y precio de mercado competitivo. El objetivo es que puedas cotizar, presentar y cerrar ventas con argumentos concretos.</span>
+  </div>
+
+  <div class="kpi-grid">
+    <div class="kpi-card purple">
+      <div class="kpi-label">Cursos en Catálogo</div>
+      <div class="kpi-value">14</div>
+      <div class="kpi-sub">Productos listos para vender</div>
+      <span class="kpi-trend trend-up">▲ Presencial + Online</span>
+    </div>
+    <div class="kpi-card green">
+      <div class="kpi-label">Ticket Promedio Presencial</div>
+      <div class="kpi-value">$285K</div>
+      <div class="kpi-sub">Por persona / por sesión empresa</div>
+      <span class="kpi-trend trend-up">▲ 20% bajo mercado</span>
+    </div>
+    <div class="kpi-card blue">
+      <div class="kpi-label">Ticket Promedio Online</div>
+      <div class="kpi-value">$89K</div>
+      <div class="kpi-sub">Autoaprendizaje / acceso permanente</div>
+      <span class="kpi-trend trend-up">▲ Alto margen</span>
+    </div>
+    <div class="kpi-card orange">
+      <div class="kpi-label">In-Company (empresa completa)</div>
+      <div class="kpi-value">$650K</div>
+      <div class="kpi-sub">Promedio por sesión / hasta 15 personas</div>
+      <span class="kpi-trend trend-up">▲ Mayor ticket unitario</span>
+    </div>
+  </div>
+
+  <div class="cap-filter-bar">
+    <button class="cap-filter-btn active" onclick="filterCap('all',this)">Todos</button>
+    <button class="cap-filter-btn" onclick="filterCap('presencial',this)">🏫 Presencial</button>
+    <button class="cap-filter-btn" onclick="filterCap('online',this)">💻 Online Autoaprendizaje</button>
+    <button class="cap-filter-btn" onclick="filterCap('both',this)">🔄 Ambas Modalidades</button>
+    <button class="cap-filter-btn" onclick="filterCap('pyme',this)">🏪 Foco PyME</button>
+    <button class="cap-filter-btn" onclick="filterCap('corp',this)">🏢 Foco Corporativo</button>
+  </div>
+
+  <div class="cap-grid" id="capGrid">
+
+    <!-- CARD 1 -->
+    <div class="cap-card" data-mode="both" data-seg="pyme">
+      <div class="cap-header">
+        <span class="cap-mode-badge mode-both">🔄 Presencial + Online</span>
+        <div class="cap-title">Fundamentos de Comercio Exterior</div>
+        <div class="cap-subtitle">Para equipos que van a hacer su primera importación o exportación. Desde cero, sin jerga técnica.</div>
+        <div class="cap-tags">
+          <span class="badge b-green">PyMEs</span>
+          <span class="badge b-orange">Emprendedores</span>
+          <span class="badge b-blue">8 horas</span>
+        </div>
+      </div>
+      <div class="cap-body">
+        <div class="cap-detail">✅ Incoterms explicados con ejemplos reales · ✅ Documentos básicos (factura, BL, packing) · ✅ Cómo funciona Aduana Chile · ✅ Proceso paso a paso de una importación</div>
+        <div class="sell-tip"><strong>💡 Argumento de venta:</strong> "¿Tu equipo va a importar por primera vez y no saben por dónde empezar? Este curso les da el mapa completo en un día. Sin errores costosos ni retrasos aduaneros."</div>
+      </div>
+      <div class="cap-footer">
+        <div class="cap-segment"><span class="badge b-green">PyME</span> <span class="badge b-orange">Emprendedor</span></div>
+        <div class="cap-price-box">
+          <div class="cap-price-label">Precio presencial</div>
+          <div class="cap-price-val">$90.000</div>
+          <div class="cap-price-unit">por persona · Online: $45.000</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CARD 2 -->
+    <div class="cap-card" data-mode="both" data-seg="pyme corp">
+      <div class="cap-header">
+        <span class="cap-mode-badge mode-both">🔄 Presencial + Online</span>
+        <div class="cap-title">Gestión Aduanera Práctica</div>
+        <div class="cap-subtitle">Para jefes de compras, importadores y operadores que quieren dominar el proceso aduanero sin depender 100% del agente.</div>
+        <div class="cap-tags">
+          <span class="badge b-green">PyMEs</span>
+          <span class="badge b-blue">Medianas empresas</span>
+          <span class="badge b-orange">16 horas</span>
+        </div>
+      </div>
+      <div class="cap-body">
+        <div class="cap-detail">✅ DIN y DUS en profundidad · ✅ Clasificación arancelaria · ✅ Fiscalizaciones: cómo responderlas · ✅ Regímenes especiales (admisión temporal, drawback) · ✅ Simulación de despacho real</div>
+        <div class="sell-tip"><strong>💡 Argumento de venta:</strong> "¿Cuánto le cuesta a tu empresa un error en el código arancelario? Este taller enseña a tu equipo a verificar y controlar lo que hace el agente de aduana, ahorrando multas y sobrecostos."</div>
+      </div>
+      <div class="cap-footer">
+        <div class="cap-segment"><span class="badge b-green">PyME</span> <span class="badge b-blue">Mediana</span></div>
+        <div class="cap-price-box">
+          <div class="cap-price-label">Precio presencial</div>
+          <div class="cap-price-val">$160.000</div>
+          <div class="cap-price-unit">por persona · Online: $79.000</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CARD 3 -->
+    <div class="cap-card" data-mode="presencial" data-seg="pyme corp">
+      <div class="cap-header">
+        <span class="cap-mode-badge mode-presencial">🏫 Presencial In-Company</span>
+        <div class="cap-title">Capacitación In-Company Completa</div>
+        <div class="cap-subtitle">Programa personalizado para el equipo completo de la empresa. Se adapta a los procesos reales del cliente.</div>
+        <div class="cap-tags">
+          <span class="badge b-red">Alta demanda</span>
+          <span class="badge b-blue">Hasta 15 personas</span>
+          <span class="badge b-orange">Full Day</span>
+        </div>
+      </div>
+      <div class="cap-body">
+        <div class="cap-detail">✅ Diagnóstico previo de procesos · ✅ Contenido 100% personalizado al rubro · ✅ Ejercicios con casos reales de la empresa · ✅ Manual operacional como entregable · ✅ Seguimiento post-capacitación 30 días</div>
+        <div class="sell-tip"><strong>💡 Argumento de venta:</strong> "No es un curso genérico — es tu proceso enseñado a tu gente. Al final del día, tu equipo sabe exactamente cómo operar sin cometer los mismos errores. El ROI se recupera en la primera operación sin errores."</div>
+      </div>
+      <div class="cap-footer">
+        <div class="cap-segment"><span class="badge b-green">PyME</span> <span class="badge b-blue">Mediana</span> <span class="badge b-purple">Corporativo</span></div>
+        <div class="cap-price-box">
+          <div class="cap-price-label">Precio por empresa</div>
+          <div class="cap-price-val">$480.000</div>
+          <div class="cap-price-unit">PyME · $850.000 Empresa mediana</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CARD 4 -->
+    <div class="cap-card" data-mode="online" data-seg="pyme">
+      <div class="cap-header">
+        <span class="cap-mode-badge mode-online">💻 Online Autoaprendizaje</span>
+        <div class="cap-title">Incoterms 2020 — Guía Completa</div>
+        <div class="cap-subtitle">Curso autodirigido con casos prácticos. El participante avanza a su ritmo con evaluaciones y certificado al final.</div>
+        <div class="cap-tags">
+          <span class="badge b-green">Todos los niveles</span>
+          <span class="badge b-blue">4 horas estimadas</span>
+          <span class="badge b-orange">Certificado</span>
+        </div>
+      </div>
+      <div class="cap-body">
+        <div class="cap-detail">✅ Los 11 Incoterms explicados con animaciones · ✅ Calculadora de responsabilidades · ✅ Simulaciones de negociación · ✅ Quiz final con certificado descargable · ✅ Acceso permanente al contenido</div>
+        <div class="sell-tip"><strong>💡 Argumento de venta:</strong> "Un vendedor o comprador que no domina Incoterms puede comprometerse a costos que no corresponden. Este curso lo resuelve en 4 horas desde cualquier dispositivo, con certificado que respalda su competencia."</div>
+      </div>
+      <div class="cap-footer">
+        <div class="cap-segment"><span class="badge b-green">Individual</span> <span class="badge b-blue">Pack empresas</span></div>
+        <div class="cap-price-box">
+          <div class="cap-price-label">Precio individual</div>
+          <div class="cap-price-val">$35.000</div>
+          <div class="cap-price-unit">Pack 5 licencias: $140.000</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CARD 5 -->
+    <div class="cap-card" data-mode="both" data-seg="corp">
+      <div class="cap-header">
+        <span class="cap-mode-badge mode-both">🔄 Presencial + Online</span>
+        <div class="cap-title">Diplomado: Operaciones Logísticas Integrales</div>
+        <div class="cap-subtitle">Programa completo para profesionales que gestionan cadenas de suministro: inbound, outbound, inventario y logística inversa.</div>
+        <div class="cap-tags">
+          <span class="badge b-purple">Nivel avanzado</span>
+          <span class="badge b-blue">40 horas</span>
+          <span class="badge b-red">Mayor ticket</span>
+        </div>
+      </div>
+      <div class="cap-body">
+        <div class="cap-detail">✅ Gestión inbound y outbound · ✅ Toma y control de inventarios · ✅ Logística inversa · ✅ KPIs logísticos y dashboards · ✅ Gestión de proveedores y freight · ✅ Certificado con validación Movelog</div>
+        <div class="sell-tip"><strong>💡 Argumento de venta:</strong> "Para jefes de logística o supply chain que quieren un respaldo profesional formal. Pueden presentar este certificado a sus empleadores como diferenciador de carrera. Para empresas: forma a sus líderes logísticos sin externalizarlos."</div>
+      </div>
+      <div class="cap-footer">
+        <div class="cap-segment"><span class="badge b-blue">Mediana</span> <span class="badge b-purple">Corporativo</span></div>
+        <div class="cap-price-box">
+          <div class="cap-price-label">Precio presencial</div>
+          <div class="cap-price-val">$380.000</div>
+          <div class="cap-price-unit">por persona · Online: $199.000</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CARD 6 -->
+    <div class="cap-card" data-mode="online" data-seg="pyme">
+      <div class="cap-header">
+        <span class="cap-mode-badge mode-online">💻 Online Autoaprendizaje</span>
+        <div class="cap-title">Documentación de Importación Paso a Paso</div>
+        <div class="cap-subtitle">Curso práctico para aprender a preparar, revisar y gestionar todos los documentos de una importación sin errores.</div>
+        <div class="cap-tags">
+          <span class="badge b-green">PyMEs</span>
+          <span class="badge b-orange">Emprendedores</span>
+          <span class="badge b-blue">5 horas</span>
+        </div>
+      </div>
+      <div class="cap-body">
+        <div class="cap-detail">✅ Factura comercial, packing list, BL/AWB · ✅ Certificados de origen · ✅ Documentos SAG, ISP, SEREMI · ✅ Checklist descargable por tipo de producto · ✅ Casos de error más comunes y cómo evitarlos</div>
+        <div class="sell-tip"><strong>💡 Argumento de venta:</strong> "Un documento mal preparado puede retener tu carga en aduana por días — o semanas. Este curso le enseña a tu equipo a revisar cada documento antes de que salga el barco."</div>
+      </div>
+      <div class="cap-footer">
+        <div class="cap-segment"><span class="badge b-green">PyME</span> <span class="badge b-orange">Emprendedor</span></div>
+        <div class="cap-price-box">
+          <div class="cap-price-label">Precio individual</div>
+          <div class="cap-price-val">$49.000</div>
+          <div class="cap-price-unit">Pack 5 licencias: $195.000</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CARD 7 -->
+    <div class="cap-card" data-mode="presencial" data-seg="corp">
+      <div class="cap-header">
+        <span class="cap-mode-badge mode-presencial">🏫 Presencial / Taller</span>
+        <div class="cap-title">Taller: Gestión con Freight Forwarders y Agentes de Aduana</div>
+        <div class="cap-subtitle">Para gerentes de logística y jefes de compras que necesitan negociar, controlar y evaluar a sus proveedores logísticos internacionales.</div>
+        <div class="cap-tags">
+          <span class="badge b-blue">Medianas empresas</span>
+          <span class="badge b-purple">Corporativo</span>
+          <span class="badge b-orange">8 horas</span>
+        </div>
+      </div>
+      <div class="cap-body">
+        <div class="cap-detail">✅ Cómo evaluar y seleccionar freight forwarders · ✅ Negociación de tarifas y SLAs · ✅ Supervisión del agente de aduana · ✅ KPIs de desempeño logístico · ✅ Contratos: qué exigir y qué evitar</div>
+        <div class="sell-tip"><strong>💡 Argumento de venta:</strong> "El 70% de las empresas paga más de lo que debería a su freight porque no saben qué negociar. Este taller les da el poder de negociación que les falta frente a sus proveedores logísticos."</div>
+      </div>
+      <div class="cap-footer">
+        <div class="cap-segment"><span class="badge b-blue">Mediana</span> <span class="badge b-purple">Corporativo</span></div>
+        <div class="cap-price-box">
+          <div class="cap-price-label">Precio presencial</div>
+          <div class="cap-price-val">$160.000</div>
+          <div class="cap-price-unit">por persona · In-company: $680.000</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CARD 8 -->
+    <div class="cap-card" data-mode="online" data-seg="pyme corp">
+      <div class="cap-header">
+        <span class="cap-mode-badge mode-online">💻 Online Autoaprendizaje</span>
+        <div class="cap-title">Logística Inversa y Gestión de Devoluciones</div>
+        <div class="cap-subtitle">Para empresas de e-commerce, retail y distribución que necesitan gestionar devoluciones de forma rentable y ordenada.</div>
+        <div class="cap-tags">
+          <span class="badge b-red">Tendencia 2026</span>
+          <span class="badge b-green">E-commerce</span>
+          <span class="badge b-blue">6 horas</span>
+        </div>
+      </div>
+      <div class="cap-body">
+        <div class="cap-detail">✅ Diseño de proceso de devoluciones · ✅ Marco legal y aduanero de reexportaciones · ✅ Costos de logística inversa y cómo reducirlos · ✅ Herramientas digitales de seguimiento · ✅ Casos de éxito retail Chile</div>
+        <div class="sell-tip"><strong>💡 Argumento de venta:</strong> "Con el e-commerce creciendo +34% anual, las devoluciones son el nuevo dolor de cabeza logístico. Este curso convierte ese costo en un proceso controlado y predecible para tu empresa."</div>
+      </div>
+      <div class="cap-footer">
+        <div class="cap-segment"><span class="badge b-green">PyME</span> <span class="badge b-blue">Mediana</span></div>
+        <div class="cap-price-box">
+          <div class="cap-price-label">Precio individual</div>
+          <div class="cap-price-val">$59.000</div>
+          <div class="cap-price-unit">Pack 10 licencias: $450.000</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CARD 9 -->
+    <div class="cap-card" data-mode="presencial" data-seg="pyme corp">
+      <div class="cap-header">
+        <span class="cap-mode-badge mode-presencial">🏫 Presencial / Taller</span>
+        <div class="cap-title">Toma de Inventarios: Metodología Profesional</div>
+        <div class="cap-subtitle">Para supervisores, jefes de bodega y operadores que realizan conteos cíclicos o inventarios anuales.</div>
+        <div class="cap-tags">
+          <span class="badge b-blue">Operacional</span>
+          <span class="badge b-orange">6 horas</span>
+          <span class="badge b-green">PyMEs y Corporativo</span>
+        </div>
+      </div>
+      <div class="cap-body">
+        <div class="cap-detail">✅ Metodologías de conteo (FIFO, LIFO, ciclos) · ✅ Organización del equipo de inventario · ✅ Conciliación con sistemas ERP/WMS · ✅ Registro de diferencias y reportes · ✅ Tecnología: lectores, apps de conteo</div>
+        <div class="sell-tip"><strong>💡 Argumento de venta:</strong> "Un inventario mal ejecutado crea diferencias de stock que generan pérdidas directas. Este taller enseña la metodología correcta para que cada conteo sea preciso y auditable."</div>
+      </div>
+      <div class="cap-footer">
+        <div class="cap-segment"><span class="badge b-green">PyME</span> <span class="badge b-blue">Mediana</span></div>
+        <div class="cap-price-box">
+          <div class="cap-price-label">Precio presencial</div>
+          <div class="cap-price-val">$120.000</div>
+          <div class="cap-price-unit">por persona · In-company: $480.000</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CARD 10 -->
+    <div class="cap-card" data-mode="online" data-seg="pyme">
+      <div class="cap-header">
+        <span class="cap-mode-badge mode-online">💻 Online Autoaprendizaje</span>
+        <div class="cap-title">Exportar desde Chile: Tu Primera Exportación</div>
+        <div class="cap-subtitle">Curso completo para PyMEs y emprendedores que quieren vender sus productos al exterior por primera vez.</div>
+        <div class="cap-tags">
+          <span class="badge b-green">Emprendedores</span>
+          <span class="badge b-orange">PyMEs</span>
+          <span class="badge b-blue">6 horas</span>
+        </div>
+      </div>
+      <div class="cap-body">
+        <div class="cap-detail">✅ Cómo preparar tu empresa para exportar · ✅ Documentación de exportación (DUS, certificados) · ✅ Encontrar compradores internacionales · ✅ Medios de pago internacionales · ✅ ProChile y herramientas de apoyo público</div>
+        <div class="sell-tip"><strong>💡 Argumento de venta:</strong> "¿Tienes un producto que podría venderse afuera pero no sabes cómo empezar? Este curso es el puente entre tu empresa y el mercado internacional — con pasos concretos y sin teoría innecesaria."</div>
+      </div>
+      <div class="cap-footer">
+        <div class="cap-segment"><span class="badge b-green">Emprendedor</span> <span class="badge b-orange">PyME</span></div>
+        <div class="cap-price-box">
+          <div class="cap-price-label">Precio individual</div>
+          <div class="cap-price-val">$45.000</div>
+          <div class="cap-price-unit">Pack 5 licencias: $175.000</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CARD 11 -->
+    <div class="cap-card" data-mode="both" data-seg="corp">
+      <div class="cap-header">
+        <span class="cap-mode-badge mode-both">🔄 Presencial + Online</span>
+        <div class="cap-title">Supply Chain & IA Aplicada</div>
+        <div class="cap-subtitle">Para líderes de logística que necesitan entender y aplicar herramientas de inteligencia artificial en su cadena de suministro.</div>
+        <div class="cap-tags">
+          <span class="badge b-red">Tendencia 2026</span>
+          <span class="badge b-purple">Nivel avanzado</span>
+          <span class="badge b-blue">12 horas</span>
+        </div>
+      </div>
+      <div class="cap-body">
+        <div class="cap-detail">✅ IA en pronóstico de demanda · ✅ Automatización de procesos logísticos · ✅ Herramientas gratuitas y freemium para PyMEs · ✅ Dashboard de KPIs con datos reales · ✅ Casos de uso Chile y LATAM</div>
+        <div class="sell-tip"><strong>💡 Argumento de venta:</strong> "La IA en logística dejó de ser experimental: en 2026 es un requisito competitivo. Este curso le enseña a tu equipo a usarla sin necesitar un equipo de datos. Ideal para empresas que quieren modernizar sus operaciones YA."</div>
+      </div>
+      <div class="cap-footer">
+        <div class="cap-segment"><span class="badge b-blue">Mediana</span> <span class="badge b-purple">Corporativo</span></div>
+        <div class="cap-price-box">
+          <div class="cap-price-label">Precio presencial</div>
+          <div class="cap-price-val">$220.000</div>
+          <div class="cap-price-unit">por persona · Online: $110.000</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CARD 12 -->
+    <div class="cap-card" data-mode="presencial" data-seg="pyme corp">
+      <div class="cap-header">
+        <span class="cap-mode-badge mode-presencial">🏫 Presencial / Workshop</span>
+        <div class="cap-title">Workshop: Inbound y Outbound Logístico</div>
+        <div class="cap-subtitle">Taller práctico para equipos operacionales que gestionan recepción y despacho de mercancía.</div>
+        <div class="cap-tags">
+          <span class="badge b-green">Operativo</span>
+          <span class="badge b-orange">8 horas</span>
+          <span class="badge b-blue">Grupos de trabajo</span>
+        </div>
+      </div>
+      <div class="cap-body">
+        <div class="cap-detail">✅ Estándares de recepción (inbound) · ✅ Control de calidad y diferencias · ✅ Proceso de despacho (outbound) · ✅ SOP operacional personalizado · ✅ Indicadores de gestión bodega</div>
+        <div class="sell-tip"><strong>💡 Argumento de venta:</strong> "Cada error en recepción o despacho cuesta tiempo y dinero. Este workshop deja a tu equipo con un procedimiento estándar claro, fácil de seguir y auditable por cualquier supervisor."</div>
+      </div>
+      <div class="cap-footer">
+        <div class="cap-segment"><span class="badge b-green">PyME</span> <span class="badge b-blue">Mediana</span></div>
+        <div class="cap-price-box">
+          <div class="cap-price-label">Precio in-company</div>
+          <div class="cap-price-val">$390.000</div>
+          <div class="cap-price-unit">hasta 12 personas</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CARD 13 -->
+    <div class="cap-card" data-mode="online" data-seg="pyme corp">
+      <div class="cap-header">
+        <span class="cap-mode-badge mode-online">💻 Online Autoaprendizaje</span>
+        <div class="cap-title">Clasificación Arancelaria — Sin Errores</div>
+        <div class="cap-subtitle">Para compradores, importadores y operadores aduaneros que deben clasificar mercancías con precisión.</div>
+        <div class="cap-tags">
+          <span class="badge b-blue">Técnico</span>
+          <span class="badge b-orange">5 horas</span>
+          <span class="badge b-red">Evita multas</span>
+        </div>
+      </div>
+      <div class="cap-body">
+        <div class="cap-detail">✅ Sistema armonizado SA explicado desde cero · ✅ Cómo navegar el arancel aduanero chileno · ✅ Reglas generales de interpretación · ✅ Ejercicios con productos reales · ✅ Herramientas digitales de apoyo</div>
+        <div class="sell-tip"><strong>💡 Argumento de venta:</strong> "Una clasificación arancelaria incorrecta puede significar multas de hasta el 100% del arancel. Este curso paga su costo en la primera operación correcta que tu equipo hace por sí solo."</div>
+      </div>
+      <div class="cap-footer">
+        <div class="cap-segment"><span class="badge b-green">PyME</span> <span class="badge b-blue">Mediana</span></div>
+        <div class="cap-price-box">
+          <div class="cap-price-label">Precio individual</div>
+          <div class="cap-price-val">$55.000</div>
+          <div class="cap-price-unit">Pack 5 licencias: $215.000</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CARD 14 -->
+    <div class="cap-card" data-mode="both" data-seg="pyme">
+      <div class="cap-header">
+        <span class="cap-mode-badge mode-both">🔄 Presencial + Online</span>
+        <div class="cap-title">Webinar Mensual: Actualización Regulatoria CX</div>
+        <div class="cap-subtitle">Sesión mensual de 2 horas sobre cambios en regulaciones aduaneras, aranceles y tendencias del mercado. Formato suscripción.</div>
+        <div class="cap-tags">
+          <span class="badge b-red">Suscripción</span>
+          <span class="badge b-green">Ingreso recurrente</span>
+          <span class="badge b-blue">2 hrs / mes</span>
+        </div>
+      </div>
+      <div class="cap-body">
+        <div class="cap-detail">✅ Novedades regulatorias Aduana Chile · ✅ Cambios arancelarios del mes · ✅ Oportunidades y alertas de mercado · ✅ Sesión Q&A en vivo · ✅ Grabación disponible 30 días</div>
+        <div class="sell-tip"><strong>💡 Argumento de venta:</strong> "Las regulaciones cambian constantemente. Por menos de $15.000 al mes, tu equipo se mantiene actualizado y no opera con información desactualizada que puede generar errores en aduana. Ideal para retener clientes en modelo suscripción."</div>
+      </div>
+      <div class="cap-footer">
+        <div class="cap-segment"><span class="badge b-green">PyME</span> <span class="badge b-orange">Emprendedor</span></div>
+        <div class="cap-price-box">
+          <div class="cap-price-label">Precio mensual</div>
+          <div class="cap-price-val">$15.000</div>
+          <div class="cap-price-unit">por persona · Anual: $150.000</div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /cap-grid -->
+
+  <!-- Tabla resumen precios capacitaciones -->
+  <div class="card" style="margin-top:20px">
+    <div class="card-title"><span class="icon">💰</span> Resumen de Precios — Capacitaciones Movelog</div>
+    <div class="price-table-wrap">
+      <table class="price-table">
+        <thead><tr><th>Capacitación</th><th>Modalidad</th><th>Precio Individual / PyME</th><th>Pack Empresa / In-Company</th><th>Mercado Ref.</th><th>Segmento</th></tr></thead>
+        <tbody>
+          <tr><td>Fundamentos Comercio Exterior</td><td><span class="badge b-orange">Ambas</span></td><td class="competitive">$90K pres. / $45K online</td><td>$380K empresa</td><td>$120K–$200K</td><td><span class="badge b-green">PyME</span></td></tr>
+          <tr><td>Gestión Aduanera Práctica</td><td><span class="badge b-orange">Ambas</span></td><td class="competitive">$160K pres. / $79K online</td><td>$600K empresa</td><td>$200K–$350K</td><td><span class="badge b-green">PyME</span> <span class="badge b-blue">Mediana</span></td></tr>
+          <tr><td>Capacitación In-Company Completa</td><td><span class="badge b-blue">Presencial</span></td><td>—</td><td class="competitive">$480K PyME / $850K Mediana</td><td>$600K–$1.2M</td><td><span class="badge b-green">PyME</span> <span class="badge b-blue">Mediana</span></td></tr>
+          <tr><td>Incoterms 2020 Completo</td><td><span class="badge b-green">Online</span></td><td class="competitive">$35.000</td><td>$140K (5 licencias)</td><td>$60K–$100K</td><td><span class="badge b-green">Todos</span></td></tr>
+          <tr><td>Diplomado Operaciones Logísticas</td><td><span class="badge b-orange">Ambas</span></td><td class="competitive">$380K pres. / $199K online</td><td>$1.4M empresa</td><td>$450K–$800K</td><td><span class="badge b-blue">Mediana</span> <span class="badge b-purple">Corp.</span></td></tr>
+          <tr><td>Documentación de Importación</td><td><span class="badge b-green">Online</span></td><td class="competitive">$49.000</td><td>$195K (5 lic.)</td><td>$70K–$120K</td><td><span class="badge b-green">PyME</span></td></tr>
+          <tr><td>Gestión Freight & Agentes Aduana</td><td><span class="badge b-blue">Presencial</span></td><td class="competitive">$160.000</td><td>$680K in-company</td><td>$200K–$350K</td><td><span class="badge b-blue">Mediana</span> <span class="badge b-purple">Corp.</span></td></tr>
+          <tr><td>Logística Inversa y Devoluciones</td><td><span class="badge b-green">Online</span></td><td class="competitive">$59.000</td><td>$450K (10 lic.)</td><td>$80K–$150K</td><td><span class="badge b-green">PyME</span> <span class="badge b-blue">Mediana</span></td></tr>
+          <tr><td>Toma de Inventarios Profesional</td><td><span class="badge b-blue">Presencial</span></td><td class="competitive">$120.000</td><td>$480K in-company</td><td>$160K–$280K</td><td><span class="badge b-green">PyME</span> <span class="badge b-blue">Mediana</span></td></tr>
+          <tr><td>Exportar desde Chile (Primera vez)</td><td><span class="badge b-green">Online</span></td><td class="competitive">$45.000</td><td>$175K (5 lic.)</td><td>$60K–$100K</td><td><span class="badge b-green">Emprendedor</span></td></tr>
+          <tr><td>Supply Chain & IA Aplicada</td><td><span class="badge b-orange">Ambas</span></td><td class="competitive">$220K pres. / $110K online</td><td>$900K empresa</td><td>$300K–$500K</td><td><span class="badge b-blue">Mediana</span> <span class="badge b-purple">Corp.</span></td></tr>
+          <tr><td>Workshop Inbound / Outbound</td><td><span class="badge b-blue">Presencial</span></td><td>—</td><td class="competitive">$390K (12 personas)</td><td>$500K–$800K</td><td><span class="badge b-green">PyME</span> <span class="badge b-blue">Mediana</span></td></tr>
+          <tr><td>Clasificación Arancelaria</td><td><span class="badge b-green">Online</span></td><td class="competitive">$55.000</td><td>$215K (5 lic.)</td><td>$80K–$130K</td><td><span class="badge b-green">PyME</span> <span class="badge b-blue">Mediana</span></td></tr>
+          <tr><td>Webinar Actualización Regulatoria</td><td><span class="badge b-orange">Suscripción</span></td><td class="competitive">$15.000/mes</td><td>$150K anual/persona</td><td>$20K–$40K/mes</td><td><span class="badge b-green">Todos</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="alert-box alert-warn" style="margin-top:14px;margin-bottom:0">
+      <span>💡</span>
+      <span><strong>Estrategia de paquetes:</strong> Combina 3+ cursos online = 15% descuento automático · Pack PyME Starter (3 cursos básicos online) = $99.000 · Pack Empresa Completo (in-company + 5 cursos online) = precio negociado según empresa.</span>
+    </div>
+  </div>
+</div>
+
+<!-- ===== TAB: PRECIOS ===== -->
+<div class="tab-panel" id="tab-precios">
+  <div class="section-title">💲 Tabla de Precios — Todos los Servicios Movelog</div>
+  <div class="alert-box alert-info">
+    <span>ℹ️</span>
+    <span>Precios referenciales CLP sin IVA. Actualización semanal. Benchmarking de 10 competidores activos en Chile.</span>
+  </div>
+  <div class="price-table-wrap">
+    <table class="price-table">
+      <thead><tr><th>Servicio</th><th>Descripción</th><th>Precio PyME</th><th>Precio Empresa</th><th>Unidad</th><th>Mercado Ref.</th></tr></thead>
+      <tbody>
+        <tr class="price-cat"><td colspan="6">🎓 CAPACITACIÓN</td></tr>
+        <tr><td>Capacitación In-Company</td><td>Programa personalizado, hasta 15 personas</td><td class="competitive">$480.000</td><td class="competitive">$850.000</td><td>Por sesión</td><td>$600K–$1.2M</td></tr>
+        <tr><td>Diplomado Operaciones Logísticas</td><td>40 hrs. online/presencial con certificado</td><td class="competitive">$380.000</td><td class="competitive">$580.000</td><td>Por persona</td><td>$450K–$800K</td></tr>
+        <tr><td>Taller Gestión Aduanera</td><td>16 hrs. prácticas, DIN/DUS y clasificación</td><td class="competitive">$160.000</td><td class="competitive">$280.000</td><td>Por persona</td><td>$200K–$350K</td></tr>
+        <tr><td>Curso Fundamentos CX</td><td>8 hrs. intro comercio exterior completo</td><td class="competitive">$90.000</td><td class="competitive">$150.000</td><td>Por persona</td><td>$120K–$200K</td></tr>
+        <tr><td>Cursos Online Autoaprendizaje</td><td>Acceso permanente con certificado</td><td class="competitive">$35.000–$59.000</td><td class="competitive">Pack licencias</td><td>Por licencia</td><td>$60K–$120K</td></tr>
+        <tr><td>Webinar Mensual (Suscripción)</td><td>2 hrs/mes, actualización regulatoria</td><td class="competitive">$15.000/mes</td><td class="competitive">$150.000/año</td><td>Por persona</td><td>$20K–$40K</td></tr>
+
+        <tr class="price-cat"><td colspan="6">📋 ASESORÍA Y CONSULTORÍA</td></tr>
+        <tr><td>Diagnóstico Inicial</td><td>Análisis procesos CX, brechas y hoja de ruta</td><td class="competitive">$120.000</td><td class="competitive">$250.000</td><td>Por sesión</td><td>$150K–$350K</td></tr>
+        <tr><td>Asesoría Mensual PyME</td><td>8 hrs/mes, consultas ilimitadas, alertas</td><td class="competitive">$280.000</td><td>—</td><td>Por mes</td><td>$350K–$600K</td></tr>
+        <tr><td>Asesoría Mensual Mediana</td><td>20 hrs/mes, reporte KPIs logísticos</td><td>—</td><td class="competitive">$550.000</td><td>Por mes</td><td>$700K–$1.2M</td></tr>
+        <tr><td>Consulta Puntual</td><td>Asesoría por hora, consultas específicas</td><td class="competitive">$45.000</td><td class="competitive">$75.000</td><td>Por hora</td><td>$60K–$100K</td></tr>
+        <tr><td>Retainer Anual</td><td>Soporte priorizado + capacitaciones incluidas</td><td class="competitive">$2.200.000</td><td class="competitive">$4.800.000</td><td>Por año</td><td>$3M–$7M</td></tr>
+
+        <tr class="price-cat"><td colspan="6">📄 ANÁLISIS DOCUMENTAL</td></tr>
+        <tr><td>Revisión Doc. Importación</td><td>BL, factura, packing, certificados</td><td class="competitive">$65.000</td><td class="competitive">$120.000</td><td>Por embarque</td><td>$80K–$160K</td></tr>
+        <tr><td>Revisión Doc. Exportación</td><td>DUS, certificados origen, SAG</td><td class="competitive">$55.000</td><td class="competitive">$100.000</td><td>Por embarque</td><td>$70K–$140K</td></tr>
+        <tr><td>Auditoría Documental</td><td>Revisión 20 operaciones + informe</td><td class="competitive">$350.000</td><td class="competitive">$650.000</td><td>Por proyecto</td><td>$500K–$1M</td></tr>
+
+        <tr class="price-cat"><td colspan="6">🛃 GESTIÓN ADUANERA</td></tr>
+        <tr><td>Coordinación Agente Aduana</td><td>Gestión y supervisión DIN/DUS</td><td class="competitive">$55.000</td><td class="competitive">$95.000</td><td>Por operación</td><td>$80K–$150K</td></tr>
+        <tr><td>Clasificación Arancelaria</td><td>Determinación código SA y derechos</td><td class="competitive">$50.000</td><td class="competitive">$80.000</td><td>Por ítem</td><td>$60K–$120K</td></tr>
+        <tr><td>Régimen Especial</td><td>Admisión temporal, drawback, ZF</td><td class="competitive">$180.000</td><td class="competitive">$350.000</td><td>Por trámite</td><td>$250K–$500K</td></tr>
+
+        <tr class="price-cat"><td colspan="6">🚢 FREIGHT FORWARDERS</td></tr>
+        <tr><td>Selección Freight</td><td>Comparativa 3-5 cotizaciones</td><td class="competitive">$90.000</td><td class="competitive">$170.000</td><td>Por licitación</td><td>$120K–$250K</td></tr>
+        <tr><td>Coordinación Flete</td><td>Seguimiento embarque hasta destino</td><td class="competitive">$75.000</td><td class="competitive">$130.000</td><td>Por embarque</td><td>$100K–$200K</td></tr>
+
+        <tr class="price-cat"><td colspan="6">📦 OPERACIONES LOGÍSTICAS</td></tr>
+        <tr><td>Diseño Inbound / Outbound</td><td>Diseño proceso + SOP + KPIs</td><td class="competitive">$380.000</td><td class="competitive">$720.000</td><td>Por proyecto</td><td>$500K–$1.2M</td></tr>
+        <tr><td>Logística Inversa</td><td>Diseño proceso devoluciones</td><td class="competitive">$290.000</td><td class="competitive">$550.000</td><td>Por proyecto</td><td>$400K–$900K</td></tr>
+        <tr><td>Supervisión Mensual</td><td>4 visitas/mes a instalaciones cliente</td><td class="competitive">$320.000</td><td class="competitive">$650.000</td><td>Por mes</td><td>$450K–$900K</td></tr>
+
+        <tr class="price-cat"><td colspan="6">🗂️ TOMA DE INVENTARIOS</td></tr>
+        <tr><td>Inventario Bodega Pequeña</td><td>Hasta 500m², equipo 2 personas</td><td class="competitive">$180.000</td><td class="competitive">$280.000</td><td>Por jornada</td><td>$250K–$400K</td></tr>
+        <tr><td>Inventario Bodega Mediana</td><td>500–2.000m², equipo 4 personas</td><td class="competitive">$380.000</td><td class="competitive">$620.000</td><td>Por jornada</td><td>$500K–$900K</td></tr>
+        <tr><td>Inventario DC Grande</td><td>+2.000m², equipo especializado</td><td>—</td><td class="competitive">$980.000</td><td>Por jornada</td><td>$1.2M–$2.5M</td></tr>
+        <tr><td>Ciclo Inventarios Mensual</td><td>Conteos cíclicos, exactitud permanente</td><td class="competitive">$250.000</td><td class="competitive">$480.000</td><td>Por mes</td><td>$350K–$700K</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="alert-box alert-warn" style="margin-top:16px">
+    <span>💡</span>
+    <span>Todos los precios en CLP sin IVA. Descuentos: 10–15% contratos anuales · 20% paquetes 5+ servicios simultáneos · Precio mínimo de proyecto: $45.000 CLP.</span>
+  </div>
+</div>
+
+<!-- ===== TAB: TENDENCIAS ===== -->
+<div class="tab-panel" id="tab-tendencias">
+  <div class="section-title">🌐 Tendencias Globales — Impacto en Movelog</div>
+  <div class="kpi-grid">
+    <div class="kpi-card orange"><div class="kpi-label">IA en Supply Chain</div><div class="kpi-value">2026</div><div class="kpi-sub">Año de adopción masiva</div><span class="kpi-trend trend-up">▲ Requiere capacitación urgente</span></div>
+    <div class="kpi-card blue"><div class="kpi-label">E-commerce Chile</div><div class="kpi-value">+34%</div><div class="kpi-sub">Crecimiento anual cross-border</div><span class="kpi-trend trend-up">▲ Demanda logística inversa</span></div>
+    <div class="kpi-card green"><div class="kpi-label">Nearshoring LATAM</div><div class="kpi-value">Top 3</div><div class="kpi-sub">Chile entre países más beneficiados</div><span class="kpi-trend trend-up">▲ Nuevas empresas entrantes</span></div>
+    <div class="kpi-card red"><div class="kpi-label">Volatilidad Marítima</div><div class="kpi-value">Alta</div><div class="kpi-sub">UNCTAD: entorno impredecible</div><span class="kpi-trend trend-down">▼ Riesgo operacional en alza</span></div>
+  </div>
+  <div class="trend-grid">
+    <div class="trend-card"><div class="trend-icon">🤖</div><div class="trend-title">IA Aplicada en Logística</div><div class="trend-desc">2026 marca la transición de experimentación a adopción efectiva. Los modelos predictivos pasan de ventaja a requisito básico.</div><span class="trend-opp">💡 Cursos IA aplicada a CX y logística</span></div>
+    <div class="trend-card"><div class="trend-icon">🌱</div><div class="trend-title">Green Logistics</div><div class="trend-desc">Digitalización, automatización y sostenibilidad son los tres ejes del sector 2026. Empresas importadoras enfrentan nuevos requerimientos ESG.</div><span class="trend-opp">💡 Asesoría en operaciones sostenibles</span></div>
+    <div class="trend-card"><div class="trend-icon">🏭</div><div class="trend-title">Nearshoring en LATAM</div><div class="trend-desc">Chile en Top 3 de países LATAM más beneficiados. Empresas globales relocalizando producción buscan proveedores logísticos locales.</div><span class="trend-opp">💡 Onboarding logístico a nuevas empresas</span></div>
+    <div class="trend-card"><div class="trend-icon">📱</div><div class="trend-title">E-commerce & Última Milla</div><div class="trend-desc">Cross-border crece +34% anual. Logística inversa y devoluciones internacionales se vuelven servicio crítico para e-commerce.</div><span class="trend-opp">💡 Servicio especializado logística inversa</span></div>
+    <div class="trend-card"><div class="trend-icon">⚓</div><div class="trend-title">Disrupciones Rutas Marítimas</div><div class="trend-desc">UNCTAD advierte entorno "extraordinariamente volátil". Tensiones geopolíticas afectan costos de flete y tiempos de tránsito.</div><span class="trend-opp">💡 Consultoría risk management freight</span></div>
+    <div class="trend-card"><div class="trend-icon">🔗</div><div class="trend-title">Digitalización Documental</div><div class="trend-desc">Chile avanza hacia documentación 100% digital en Aduana. La trazabilidad en tiempo real se vuelve estándar de mercado.</div><span class="trend-opp">💡 Capacitación plataformas digitales aduana</span></div>
+    <div class="trend-card"><div class="trend-icon">📊</div><div class="trend-title">Data Analytics en CX</div><div class="trend-desc">Empresas que usan analytics en logística reducen costos 15–25%. Crece la demanda de profesionales que interpreten datos de supply chain.</div><span class="trend-opp">💡 Talleres data analytics para equipos</span></div>
+    <div class="trend-card"><div class="trend-icon">🏪</div><div class="trend-title">PyMEs en Internacionalización</div><div class="trend-desc">62% de exportadoras son PyMEs. ProChile y CORFO impulsan masivamente la internacionalización PyME generando demanda de asesoría.</div><span class="trend-opp">💡 Mercado primario Movelog en expansión</span></div>
+  </div>
+  <div class="card" style="margin-top:18px">
+    <div class="card-title"><span class="icon">📉</span> Nivel de Riesgo Global para Operaciones CX Chile 2026</div>
+    <div class="chart-wrap" style="height:200px"><canvas id="chartRiesgos"></canvas></div>
+  </div>
+</div>
+
+<!-- ===== TAB: ESTRATEGIA ===== -->
+<div class="tab-panel" id="tab-estrategia">
+  <div class="section-title">🎯 Estrategia de Posicionamiento Movelog</div>
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title"><span class="icon">🎯</span> Segmentos Objetivo Prioritarios</div>
+      <table class="simple-table">
+        <thead><tr><th>Segmento</th><th>Ticket Promedio</th><th>Prioridad</th></tr></thead>
+        <tbody>
+          <tr><td><strong>PyMEs Importadoras</strong><br><small>~3.800 empresas activas</small></td><td>$280K/mes</td><td><span class="badge b-red">⭐ Alta</span></td></tr>
+          <tr><td><strong>PyMEs Exportadoras</strong><br><small>~2.400 empresas activas</small></td><td>$240K/mes</td><td><span class="badge b-red">⭐ Alta</span></td></tr>
+          <tr><td><strong>Empresas Medianas</strong><br><small>~800 empresas</small></td><td>$650K/mes</td><td><span class="badge b-orange">Media</span></td></tr>
+          <tr><td><strong>E-commerce Cross-border</strong><br><small>~1.200 tiendas</small></td><td>$180K/mes</td><td><span class="badge b-orange">Media</span></td></tr>
+          <tr><td><strong>Corporativos</strong><br><small>~200 empresas grandes</small></td><td>$1.2M/mes</td><td><span class="badge b-blue">Oportunista</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="icon">📈</span> Proyección Ingresos Movelog 2026</div>
+      <div class="chart-wrap" style="height:240px"><canvas id="chartProyeccion"></canvas></div>
+    </div>
+  </div>
+  <div class="card" style="margin-bottom:18px">
+    <div class="card-title"><span class="icon">🗓️</span> Roadmap Estratégico 2026</div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-top:4px">
+      <div style="background:var(--badge-blue);border-radius:10px;padding:14px;border-top:3px solid var(--brand2)"><div style="font-weight:800;color:var(--brand);margin-bottom:6px">Q2 2026 (Ahora)</div><ul style="font-size:12px;color:var(--text2);padding-left:16px;line-height:1.8"><li>Lanzar capacitaciones in-company</li><li>Definir paquetes PyME</li><li>Primeros 5 clientes piloto</li><li>Web con casos de éxito</li></ul></div>
+      <div style="background:var(--badge-green);border-radius:10px;padding:14px;border-top:3px solid var(--accent2)"><div style="font-weight:800;color:#1a5c30;margin-bottom:6px">Q3 2026</div><ul style="font-size:12px;color:var(--text2);padding-left:16px;line-height:1.8"><li>15 clientes activos</li><li>Lanzar cursos online propios</li><li>Alianzas agentes de aduana</li><li>LinkedIn + SEO comercio exterior</li></ul></div>
+      <div style="background:var(--badge-orange);border-radius:10px;padding:14px;border-top:3px solid var(--accent)"><div style="font-weight:800;color:#7a3c00;margin-bottom:6px">Q4 2026</div><ul style="font-size:12px;color:var(--text2);padding-left:16px;line-height:1.8"><li>Portal cliente / seguimiento</li><li>Retainer 30+ clientes</li><li>Servicios corporativos</li><li>Certificación CAMCAP/CORFO</li></ul></div>
+      <div style="background:#f3e8ff;border-radius:10px;padding:14px;border-top:3px solid #8e44ad"><div style="font-weight:800;color:#5b1fa6;margin-bottom:6px">2027</div><ul style="font-size:12px;color:var(--text2);padding-left:16px;line-height:1.8"><li>Expansión LATAM</li><li>Plataforma digital propia</li><li>50+ clientes activos</li><li>Alianzas internacionales</li></ul></div>
+    </div>
+  </div>
+  <div class="grid-3">
+    <div class="card">
+      <div class="card-title"><span class="icon">💬</span> Mensajes Clave para PyMEs</div>
+      <div style="font-size:13px;color:var(--text2);line-height:1.7">
+        <p style="margin-bottom:8px">📌 <em>"No necesitas un equipo de CX. Movelog es tu equipo."</em></p>
+        <p style="margin-bottom:8px">📌 <em>"Desde tu primera importación hasta optimizar toda tu cadena logística."</em></p>
+        <p style="margin-bottom:8px">📌 <em>"Capacitamos a tu equipo para que opere con independencia."</em></p>
+        <p>📌 <em>"Precios transparentes, sin sorpresas, adaptados a tu tamaño."</em></p>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="icon">🔢</span> KPIs de Seguimiento Semanal</div>
+      <table class="simple-table">
+        <thead><tr><th>KPI</th><th>Meta Q3</th></tr></thead>
+        <tbody>
+          <tr><td>Clientes activos</td><td><strong>15</strong></td></tr>
+          <tr><td>Propuestas/semana</td><td><strong>3–5</strong></td></tr>
+          <tr><td>Tasa de cierre</td><td><strong>30%</strong></td></tr>
+          <tr><td>NPS clientes</td><td><strong>&gt;8.5</strong></td></tr>
+          <tr><td>Ingresos mes</td><td><strong>$5M CLP</strong></td></tr>
+          <tr><td>Alumnos capacitados/mes</td><td><strong>80</strong></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="icon">🤝</span> Alianzas Estratégicas</div>
+      <div style="font-size:13px;color:var(--text2);line-height:1.8">
+        <div>🏛️ <strong>Agentes de Aduana:</strong> Red de referidos</div>
+        <div>✈️ <strong>Freight Forwarders:</strong> Subcontratación</div>
+        <div>🏦 <strong>CORFO/ProChile:</strong> Proyectos subsidiados</div>
+        <div>🎓 <strong>CAMCAP:</strong> Validación curricular</div>
+        <div>📦 <strong>Operadores Logísticos:</strong> Canal de clientes</div>
+        <div>💻 <strong>Plataformas WMS:</strong> Integración + capacitación</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div><!-- /main -->
+
+<div class="footer">
+  <strong>Movelog Intelligence Dashboard</strong> · Versión HTML autocontenida · Actualizar manualmente reemplazando el archivo con la versión más reciente<br>
+  Semana <span id="footerWeek">—</span> de 2026 · Fuentes: aduana.cl · subrei.gob.cl · bcentral.cl · revistalogistec.com · observatoriologistico.cl
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.0/dist/chart.umd.js" integrity="sha384-iU8HYtnGQ8Cy4zl7gbNMOhsDTTKX02BTXptVP/vqAWIaTfM7isw76iyZCsjL2eVi" crossorigin="anonymous"></script>
+<script>
+function getWeekNumber(d){d=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));d.setUTCDate(d.getUTCDate()+4-(d.getUTCDay()||7));var y=new Date(Date.UTC(d.getUTCFullYear(),0,1));return Math.ceil((((d-y)/86400000)+1)/7);}
+const now=new Date();
+const week=getWeekNumber(now);
+const next=new Date(now.getTime()+7*24*60*60*1000);
+document.getElementById('lastUpdate').textContent='Actualizado: '+now.toLocaleDateString('es-CL',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+document.getElementById('weekBadge').textContent='Semana '+week+' / 2026';
+document.getElementById('nextUpdate').textContent=next.toLocaleDateString('es-CL',{day:'numeric',month:'long',year:'numeric'});
+document.getElementById('footerWeek').textContent=week;
+document.querySelectorAll('#weekComp').forEach(el=>el.textContent=week);
+
+function switchTab(id,btn){
+  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tab-'+id).classList.add('active');
+  btn.classList.add('active');
+  setTimeout(()=>window.dispatchEvent(new Event('resize')),100);
+}
+
+function filterCap(filter,btn){
+  document.querySelectorAll('.cap-filter-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('.cap-card').forEach(card=>{
+    if(filter==='all'){card.style.display='flex';return;}
+    const mode=card.dataset.mode||'';
+    const seg=card.dataset.seg||'';
+    if(filter==='presencial') card.style.display=(mode==='presencial'||mode==='both')?'flex':'none';
+    else if(filter==='online') card.style.display=(mode==='online'||mode==='both')?'flex':'none';
+    else if(filter==='both') card.style.display=mode==='both'?'flex':'none';
+    else if(filter==='pyme') card.style.display=seg.includes('pyme')?'flex':'none';
+    else if(filter==='corp') card.style.display=seg.includes('corp')?'flex':'none';
+    else card.style.display='flex';
+  });
+}
+
+Chart.defaults.font.family="'Segoe UI',Arial,sans-serif";
+Chart.defaults.font.size=12;
+Chart.defaults.color='#5a6478';
+
+// Export donut
+new Chart(document.getElementById('chartExportProd'),{type:'doughnut',data:{labels:['Cobre y Minería','Litio y Minerales','Frutas y Agro','Celulosa','Salmón y Pesca','Vino','Otros'],datasets:[{data:[42,12,14,8,9,4,11],backgroundColor:['#2e6da4','#e8a020','#27ae60','#8e44ad','#16a085','#e74c3c','#95a5a6'],borderWidth:2,borderColor:'#fff'}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'right',labels:{boxWidth:12,padding:8,font:{size:11}}}}}});
+
+// Import donut
+new Chart(document.getElementById('chartImportProd'),{type:'doughnut',data:{labels:['Combustibles','Maquinaria','Vehículos','Tecnología','Química/Farma','Alimentos','Otros'],datasets:[{data:[18,15,12,11,10,8,26],backgroundColor:['#c0392b','#1a3a5c','#e8a020','#27ae60','#8e44ad','#16a085','#95a5a6'],borderWidth:2,borderColor:'#fff'}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'right',labels:{boxWidth:12,padding:8,font:{size:11}}}}}});
+
+// Evolución
+new Chart(document.getElementById('chartEvolucion'),{type:'line',data:{labels:['2020','2021','2022','2023','2024','2025','2026E'],datasets:[{label:'Exportaciones (US$B)',data:[73.1,94.7,98.2,96.0,95.9,107.0,112.0],borderColor:'#2e6da4',backgroundColor:'rgba(46,109,164,.1)',fill:true,tension:.4,pointRadius:4,borderWidth:2.5},{label:'Importaciones (US$B)',data:[55.8,71.0,87.3,83.9,84.2,92.9,98.0],borderColor:'#27ae60',backgroundColor:'rgba(39,174,96,.1)',fill:true,tension:.4,pointRadius:4,borderWidth:2.5}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{boxWidth:12}}},scales:{y:{ticks:{callback:v=>'$'+v+'B'},grid:{color:'#eee'}},x:{grid:{color:'#eee'}}}}});
+
+// Radar
+new Chart(document.getElementById('chartRadar'),{type:'radar',data:{labels:['Amplitud\nServicios','Precio\nCompetitivo','Foco\nPyME','Capacitación','Presencia\nDigital','Operaciones\nLogísticas'],datasets:[{label:'Movelog',data:[90,88,92,95,55,85],borderColor:'#e8a020',backgroundColor:'rgba(232,160,32,.2)',pointRadius:4},{label:'Promedio Competencia',data:[65,65,60,70,72,55],borderColor:'#2e6da4',backgroundColor:'rgba(46,109,164,.15)',pointRadius:4}]},options:{responsive:true,maintainAspectRatio:false,scales:{r:{min:0,max:100,ticks:{stepSize:20,font:{size:10}},pointLabels:{font:{size:11,weight:'600'}}}},plugins:{legend:{labels:{boxWidth:12}}}}});
+
+// Riesgos
+new Chart(document.getElementById('chartRiesgos'),{type:'bar',data:{labels:['Volatilidad\nFletes','Tensiones\nGeopolíticas','Tipo de\nCambio','Regulación\nAduanera','Disrupciones\nPortuarias','Ciberataques\nLogísticos'],datasets:[{label:'Nivel de Riesgo 2026 (1-10)',data:[8.2,7.9,6.5,5.8,7.1,6.0],backgroundColor:['#c0392b','#e74c3c','#e8a020','#f0b429','#e67e22','#e8a020'],borderRadius:6,borderSkipped:false}]},options:{responsive:true,maintainAspectRatio:false,indexAxis:'y',plugins:{legend:{display:false}},scales:{x:{min:0,max:10,ticks:{callback:v=>v+'/10'},grid:{color:'#eee'}},y:{grid:{display:false}}}}});
+
+// Proyección
+new Chart(document.getElementById('chartProyeccion'),{type:'bar',data:{labels:['May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'],datasets:[{label:'Proyección (CLP M)',data:[1.2,2.0,2.8,3.5,4.2,5.0,5.8,6.5],backgroundColor:'rgba(46,109,164,.7)',borderRadius:6},{label:'Meta Movelog (CLP M)',data:[1.5,2.5,3.0,4.0,5.0,6.0,7.0,8.0],type:'line',borderColor:'#e8a020',borderWidth:2.5,pointRadius:4,backgroundColor:'transparent',tension:.4}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{boxWidth:12}}},scales:{y:{ticks:{callback:v=>'$'+v+'M'},grid:{color:'#eee'}},x:{grid:{display:false}}}}});
+</script>
+</body>
+</html>

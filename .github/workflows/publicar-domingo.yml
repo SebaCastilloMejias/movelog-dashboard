@@ -1,0 +1,29 @@
+name: Publicar dashboard cada domingo
+
+on:
+  schedule:
+    - cron: '0 12 * * 0'  # Todos los domingos a las 09:00 hora Chile (UTC-3)
+  workflow_dispatch:       # Permite ejecutarlo manualmente si es necesario
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pages: write
+      id-token: write
+
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Subir archivos al sitio
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: '.'
+
+      - name: Publicar en GitHub Pages
+        uses: actions/deploy-pages@v4
